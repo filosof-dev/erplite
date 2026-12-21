@@ -8,6 +8,8 @@ import (
 
 var ErrOrderNotFound = errors.New("order not found")
 var ErrNoFieldsToUpdate = errors.New("no fields provided for update")
+var ErrOrderNoRows = errors.New("no orders")
+var ErrOrderAlreadyExists = errors.New("order already exists")
 
 // Order представляет заказ в системе.
 type Order struct {

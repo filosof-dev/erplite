@@ -3,7 +3,6 @@ package service
 
 import (
 	"context"
-	"database/sql"
 	"erplite/internal/domain"
 	"erplite/internal/logger"
 	"errors"
@@ -30,7 +29,7 @@ func (s *OrderService) CreateNextOrder(ctx context.Context) (string, error) {
 
 	lastNum, err := s.OrderRepo.GetLastNumber(ctx)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
+		if errors.Is(err, domain.ErrOrderNoRows) {
 			logCtx.Info("creating first order")
 			newNum = firstOrder
 		} else {

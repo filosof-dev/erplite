@@ -55,8 +55,13 @@ func (h *handlerSrv) handleCreateOrder() http.HandlerFunc {
 
 		numOrder, err := h.orderSrv.CreateNextOrder(r.Context())
 		if err != nil {
+			if errors.Is(err, domain.ErrOrderAlreadyExists) {
+				http.Error(w, "Failed to create order", http.StatusConflict)
+			} else {
+				http.Error(w, "Failed to create order", http.StatusInternalServerError)
+			}
+
 			logCtx.Error(r.Context(), "failed to create order", err)
-			http.Error(w, "Failed to create order", http.StatusInternalServerError)
 			return
 		}
 

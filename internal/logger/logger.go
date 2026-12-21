@@ -30,8 +30,16 @@ type AppLogger struct {
 }
 
 // NewLogger создает экземпляр логгера.
-func NewLogger() *AppLogger {
-	handler := slog.NewJSONHandler(os.Stdout, nil)
+func NewLogger(appEnv string) *AppLogger {
+	var handler slog.Handler
+
+	switch appEnv {
+	case "local":
+		handler = slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug})
+	default:
+		handler = slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})
+	}
+
 	baseLogger := slog.New(handler)
 
 	slog.SetDefault(baseLogger)
