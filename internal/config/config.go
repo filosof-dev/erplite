@@ -2,6 +2,8 @@
 package config
 
 import (
+	"fmt"
+	"net/url"
 	"os"
 
 	"github.com/joho/godotenv"
@@ -9,19 +11,54 @@ import (
 
 // Config принимает параметры конфигурации.
 type Config struct {
-	Env    string
+	AppEnv string
 	Port   string
-	DBPath string
+	DB     DBConfig
+}
+
+// DBConfig принимает параметры подключения базы данных.
+type DBConfig struct {
+	Host     string
+	Port     string
+	User     string
+	Password string
+	Name     string
+	SSLMode  string
+}
+
+// DSN формирует строку подключения к базе данных.
+func (c DBConfig) DSN() string {
+	q := url.Values{}
+	q.Set("sslmode", c.SSLMode)
+
+	u := url.URL{
+		Scheme:   "postgres",
+		User:     url.UserPassword(c.User, c.Password),
+		Host:     fmt.Sprintf("%s:%s", c.Host, c.Port),
+		Path:     c.Name,
+		RawQuery: q.Encode(),
+	}
+
+	return u.String()
 }
 
 // MustLoad загружает файл конфигурации.
 func MustLoad() *Config {
 	_ = godotenv.Load()
 
+	dbconfig := DBConfig{
+		Host:     getEnv("DB_HOST", "localhost"),
+		Port:     getEnv("DB_PORT", "5432"),
+		User:     getEnv("DB_USER", "dev_user"),
+		Password: getEnv("DB_PASSWORD", "dev_password"),
+		Name:     getEnv("DB_NAME", "app_db"),
+		SSLMode:  getEnv("SSLMODE", "disable"),
+	}
+
 	return &Config{
-		Env:    getEnv("APP_ENV", "local"),
+		AppEnv: getEnv("APP_ENV", "local"),
 		Port:   getEnv("SERVER_PORT", ":8080"),
-		DBPath: getEnv("DB_PATH", "./ERPlite.db"),
+		DB:     dbconfig,
 	}
 }
 
